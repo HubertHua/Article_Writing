@@ -16,3 +16,4 @@ build/
 !article-writing/assets/**/*.docx
 *.fontconfig.xml
 /2026-09-03-article-writing-skill-design.md
+/docs/superpowers/specs/
