@@ -1,8 +1,8 @@
-# Article Writing Skill
+# Article_Writing
 
 面向政协、民主党派和行业一线视角的社情民意信息研究与写作技能。它能够完成选题、事实核验、问题—建议论证、来源整理，并生成符合指定方正字体和版式合同的 DOCX。
 
-本项目遵循 [Agent Skills](https://agentskills.io/) 开放格式，同一份技能包可用于 Codex、Claude Code、WorkBuddy、DuMate，以及其他兼容 Agent Skills 的客户端。
+本项目遵循 [Agent Skills](https://agentskills.io/) 开放格式，并由同一份核心源码分别生成 Codex、Claude Code 和百度 DuMate 安装包。
 
 ## 功能
 
@@ -58,19 +58,15 @@ python /path/to/article-writing/scripts/check_environment.py
 
 ### Codex
 
-将完整的 `article-writing` 目录复制或解压到 Codex 的个人技能目录，或者放入项目级技能目录。保持目录名为 `article-writing`，并确保其下一级直接包含 `SKILL.md`。
+解压 `Article_Writing-Codex.zip`，将其中的 `article-writing/` 放入 Codex 支持的个人或项目技能目录。显式调用 `$article-writing`，也可以根据描述自动触发。
 
 ### Claude Code
 
-个人安装位置为 `~/.claude/skills/article-writing/`；项目安装位置为 `.claude/skills/article-writing/`。可通过 `/article-writing` 手动调用，也可由 Claude 根据 `description` 自动选择。
-
-### WorkBuddy
-
-在 WorkBuddy 的技能市场或技能管理界面选择创建/导入技能，上传 `article-writing-workbuddy.zip`。安装后可在会话中选择或调用该技能。
+在项目根目录解压 `Article_Writing-ClaudeCode.zip`，得到 `.claude/skills/article-writing/`。个人安装时可将其中的 `article-writing/` 放入 `~/.claude/skills/`。显式调用 `/article-writing`，也可以根据描述自动触发。
 
 ### DuMate
 
-打开“技能”，选择“安装技能”，通过 URL 或上传标准版 `article-writing.zip` 导入。安装后在技能管理中启用。
+打开“技能”，选择“安装技能”，通过 URL 或上传 `Article_Writing-DuMate.zip` 导入。包内包含 DuMate 展示与安全元数据以及 `tests/cases.json`，安装后在技能管理中启用。
 
 不同客户端只负责发现和加载技能；研究、写作、DOCX 构建和验收流程均来自同一份技能包。完整兼容说明见 [compatibility.md](article-writing/references/compatibility.md)。
 
@@ -98,11 +94,12 @@ python /path/to/article-writing/scripts/render_article_docx.py output.docx rende
 ## 创建发布包
 
 ```bash
-python article-writing/scripts/package_skill.py dist/article-writing.zip
-python article-writing/scripts/package_skill.py dist/article-writing-workbuddy.zip --target workbuddy
+python article-writing/scripts/package_skill.py dist/Article_Writing-Codex.zip --target codex
+python article-writing/scripts/package_skill.py dist/Article_Writing-ClaudeCode.zip --target claude-code
+python article-writing/scripts/package_skill.py dist/Article_Writing-DuMate.zip --target dumate
 ```
 
-标准归档根目录为 `article-writing/`。WorkBuddy 归档采用其官方要求的 `skills/article-writing/` 结构，并在打包时从标准元数据生成所需的中英文说明、版本和作者字段。两种归档都包含技能运行文件以及 `LICENSE`、`NOTICE`；适配清单由脚本生成，不存在第二份需要同步维护的技能源码。该脚本不会安装技能或修改用户目录。
+Codex 与 DuMate 归档根目录为 `article-writing/`；Claude Code 归档保留 `.claude/skills/article-writing/` 安装外层。Codex 包包含 `agents/openai.yaml`，Claude Code 和 DuMate 包排除该专属目录。三个归档均包含同一份核心技能、`LICENSE` 和 `NOTICE`，不存在需要分别维护的技能源码。该脚本不会安装技能或修改用户目录。
 
 ## 测试
 
@@ -110,7 +107,7 @@ python article-writing/scripts/package_skill.py dist/article-writing-workbuddy.z
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions 在 Ubuntu、macOS 和 Windows 上运行核心测试，并在 Ubuntu 上执行 LibreOffice/Poppler 渲染冒烟测试。
+GitHub Actions 在 Ubuntu、macOS 和 Windows 上运行核心测试并构建三个客户端安装包，在 Ubuntu 上执行 LibreOffice/Poppler 渲染冒烟测试。
 
 ## 项目结构
 
@@ -121,6 +118,7 @@ article-writing/
 ├── agents/openai.yaml
 ├── assets/fonts/
 ├── references/
+├── tests/cases.json
 └── scripts/
 ```
 

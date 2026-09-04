@@ -27,10 +27,11 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check core environment
         run: python article-writing/scripts/check_environment.py --json
-      - name: Build release archive
+      - name: Build all client archives
         run: |
-          python article-writing/scripts/package_skill.py dist/article-writing.zip
-          python article-writing/scripts/package_skill.py dist/article-writing-workbuddy.zip --target workbuddy
+          python article-writing/scripts/package_skill.py dist/Article_Writing-Codex.zip --target codex
+          python article-writing/scripts/package_skill.py dist/Article_Writing-ClaudeCode.zip --target claude-code
+          python article-writing/scripts/package_skill.py dist/Article_Writing-DuMate.zip --target dumate
 
   render-smoke:
     runs-on: ubuntu-latest

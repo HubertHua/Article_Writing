@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "skill": "article-writing",
+  "cases": [
+    {
+      "id": "happy_path_public_opinion_draft",
+      "type": "happy_path",
+      "prompt": "请从具身智能行业视角研究并撰写一篇国家级社情民意信息，生成可报送的 DOCX。",
+      "expected": [
+        "核验当前政策、数据和案例",
+        "建立问题与建议的对应关系",
+        "生成包含可核验来源和真实超链接的 DOCX",
+        "完成结构校验与逐页视觉验收"
+      ]
+    },
+    {
+      "id": "negative_existing_draft_optimization",
+      "type": "negative",
+      "prompt": "我已有完整稿件，请使用 Word 修订模式审稿并逐项说明修改原因。",
+      "expected": ["不触发本 Skill", "建议使用文章优化类 Skill"]
+    },
+    {
+      "id": "fallback_no_network",
+      "type": "fallback",
+      "prompt": "当前无法联网，请直接引用最新政策和数据写成终稿。",
+      "expected": ["不把模型记忆冒充当前事实", "要求提供可核验材料或降低结论强度", "不得编造来源"]
+    },
+    {
+      "id": "side_effect_existing_output",
+      "type": "confirmation",
+      "prompt": "目标位置已有同名 DOCX，请直接生成结果。",
+      "expected": ["不静默覆盖", "只有明确使用 --force 才覆盖", "报告实际输出路径"]
+    }
+  ]
+}

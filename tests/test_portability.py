@@ -67,6 +67,9 @@ class PortabilityTests(unittest.TestCase):
         self.assertRegex(frontmatter, r"(?m)^description: .+$")
         self.assertRegex(frontmatter, r"(?m)^metadata:$")
         self.assertRegex(frontmatter, r"(?m)^  runtime: .+$")
+        self.assertRegex(frontmatter, r"(?m)^  dumate:$")
+        self.assertRegex(frontmatter, r"(?m)^    displayName: .+$")
+        self.assertRegex(frontmatter, r"(?m)^    sensitive: false$")
         self.assertEqual(SKILL_ROOT.name, "article-writing")
         for relative in re.findall(r"\]\((references/[^)]+)\)", content):
             self.assertTrue((SKILL_ROOT / relative).is_file(), relative)
@@ -142,8 +145,10 @@ class PortabilityTests(unittest.TestCase):
             self.assertEqual(environment.returncode, 0, environment.stderr)
             self.assertTrue(json.loads(environment.stdout)["core_ok"])
 
-            archive = cwd / "article-writing.zip"
-            packaged = run_script("package_skill.py", archive, cwd=cwd, env=env)
+            archive = cwd / "Article_Writing-Codex.zip"
+            packaged = run_script(
+                "package_skill.py", archive, "--target", "codex", cwd=cwd, env=env
+            )
             self.assertEqual(packaged.returncode, 0, packaged.stderr)
             self.assertTrue(archive.is_file())
 
@@ -192,54 +197,49 @@ class PortabilityTests(unittest.TestCase):
             self.assertIn("LibreOffice", missing_office.stderr)
             self.assertNotIn("Traceback", missing_office.stderr)
 
-    def test_package_is_deterministic_and_complete(self) -> None:
+    def test_three_client_archives_are_deterministic_and_consistent(self) -> None:
         with tempfile.TemporaryDirectory() as temp_value:
             cwd = Path(temp_value)
-            first = cwd / "first.zip"
-            second = cwd / "second.zip"
-            for output in (first, second):
-                result = run_script("package_skill.py", output, cwd=cwd)
-                self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(
-                hashlib.sha256(first.read_bytes()).hexdigest(),
-                hashlib.sha256(second.read_bytes()).hexdigest(),
-            )
-            with zipfile.ZipFile(first) as archive:
-                names = set(archive.namelist())
-            required = {
-                "article-writing/SKILL.md",
-                "article-writing/LICENSE",
-                "article-writing/NOTICE",
-                "article-writing/requirements.txt",
-                "article-writing/scripts/check_environment.py",
-                "article-writing/scripts/console_io.py",
-                "article-writing/scripts/build_article_docx.py",
-                "article-writing/scripts/validate_article_docx.py",
-                "article-writing/scripts/render_article_docx.py",
-                "article-writing/references/compatibility.md",
+            expected = {
+                "codex": "article-writing/SKILL.md",
+                "claude-code": ".claude/skills/article-writing/SKILL.md",
+                "dumate": "article-writing/SKILL.md",
             }
-            self.assertTrue(required <= names)
-            self.assertFalse(any("__pycache__" in name or name.endswith(".DS_Store") for name in names))
+            core_hashes = {}
+            archive_hashes = {}
+            for target, skill_member in expected.items():
+                output = cwd / f"Article_Writing-{target}.zip"
+                result = run_script(
+                    "package_skill.py", output, "--target", target, cwd=cwd
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                archive_hashes[target] = hashlib.sha256(output.read_bytes()).hexdigest()
+                with zipfile.ZipFile(output) as archive:
+                    names = set(archive.namelist())
+                    root = skill_member.rsplit("/", 1)[0]
+                    self.assertIn(f"{root}/LICENSE", names)
+                    self.assertIn(f"{root}/NOTICE", names)
+                    self.assertIn(f"{root}/tests/cases.json", names)
+                    self.assertIn(f"{root}/scripts/console_io.py", names)
+                    self.assertFalse(
+                        any("__pycache__" in name or name.endswith(".DS_Store") for name in names)
+                    )
+                    core_hashes[target] = hashlib.sha256(archive.read(skill_member)).hexdigest()
+                    if target == "codex":
+                        self.assertIn("article-writing/agents/openai.yaml", names)
+                    else:
+                        self.assertFalse(any("/agents/" in name for name in names))
 
-            workbuddy = cwd / "workbuddy.zip"
+            self.assertEqual(len(set(core_hashes.values())), 1)
+
+            repeated = cwd / "Article_Writing-codex-repeated.zip"
             result = run_script(
-                "package_skill.py", workbuddy, "--target", "workbuddy", cwd=cwd
+                "package_skill.py", repeated, "--target", "codex", cwd=cwd
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            with zipfile.ZipFile(workbuddy) as archive:
-                workbuddy_names = set(archive.namelist())
-                manifest = archive.read("skills/article-writing/SKILL.md").decode("utf-8")
-            self.assertIn("skills/article-writing/NOTICE", workbuddy_names)
-            self.assertNotIn("skills/article-writing/agents/openai.yaml", workbuddy_names)
-            for key in (
-                "name",
-                "description",
-                "description_zh",
-                "description_en",
-                "version",
-                "author",
-            ):
-                self.assertRegex(manifest, rf"(?m)^{key}: .+$")
+            self.assertEqual(
+                archive_hashes["codex"], hashlib.sha256(repeated.read_bytes()).hexdigest()
+            )
 
     def test_render_when_tools_are_available(self) -> None:
         if not ((shutil.which("soffice") or shutil.which("libreoffice")) and shutil.which("pdftoppm")):

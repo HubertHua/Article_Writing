@@ -1,6 +1,6 @@
 # Contributing
 
-感谢改进 Article Writing Skill。
+感谢改进 Article_Writing。
 
 ## 开发流程
 

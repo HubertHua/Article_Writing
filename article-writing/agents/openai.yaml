@@ -1,5 +1,5 @@
 interface:
-  display_name: "Article Writing"
+  display_name: "Article_Writing"
   short_description: "研究、撰写并校验政府格式的社情民意信息"
   default_prompt: "使用 $article-writing 围绕我的行业视角研究选题，并形成可核验、可报送的社情民意信息 DOCX。"
 

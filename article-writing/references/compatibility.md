@@ -10,14 +10,13 @@
 
 | 客户端 | 安装或导入方式 | 调用方式 | 平台特有文件 |
 | --- | --- | --- | --- |
-| Codex | 复制技能目录到个人或项目技能目录 | `$article-writing` 或自动选择 | `agents/openai.yaml` 提供可选界面元数据 |
-| Claude Code | 放入 `.claude/skills/article-writing/` 或个人技能目录 | `/article-writing` 或自动选择 | 无；可使用客户端提供的技能目录解析能力 |
-| WorkBuddy | 在技能市场/技能管理界面导入 WorkBuddy 目标 ZIP | 在会话中选择或调用已安装技能 | 打包时生成其必需的扩展 frontmatter 和 `skills/` 外层目录 |
-| DuMate | 在“技能—安装技能”中通过 URL 或 ZIP 导入 | 启用后由会话选择或自动调用 | 无 |
+| Codex | 解压 Codex 包，将 `article-writing/` 放入个人或项目技能目录 | `$article-writing` 或自动选择 | `agents/openai.yaml` 提供可选界面元数据 |
+| Claude Code | 在项目根目录解压 Claude Code 包，得到 `.claude/skills/article-writing/` | `/article-writing` 或自动选择 | 不包含 Codex 专属 `agents/` |
+| 百度 DuMate | 在“技能—安装技能”中通过 URL 或 ZIP 导入 DuMate 包 | 启用后由会话选择或自动调用 | `metadata.dumate` 与 `tests/cases.json` |
 
 其他实现 Agent Skills 规范的客户端可以直接读取相同发布包。客户端不支持 `agents/openai.yaml` 时应忽略它；该文件不参与正文、脚本或资产解析。
 
-WorkBuddy 官方上传格式要求的顶层字段超出 Codex 当前校验器接受的字段集合，因此发布脚本从标准源码临时生成适配清单。运行 `package_skill.py <输出.zip> --target workbuddy` 即可生成；不要手工维护第二份 `SKILL.md`。
+运行 `package_skill.py <输出.zip> --target codex|claude-code|dumate` 生成目标包。三个包共用同一份核心 Skill；只有安装外层路径和客户端专属元数据取舍不同，不得复制并分别维护核心规则。
 
 ## Python 与依赖
 
@@ -40,7 +39,7 @@ python <技能根目录>/scripts/check_environment.py
 
 - macOS/Linux：存在 Fontconfig 时，脚本生成仅在本次 LibreOffice 子进程中生效的配置。
 - Windows：如果 LibreOffice 能从系统字体环境解析目标字体，可直接渲染；否则应使用客户端或 Word 的预览能力人工验收。
-- WorkBuddy、DuMate 等安全沙箱：沙箱若不允许运行 LibreOffice，可使用客户端提供的 DOCX 预览完成逐页检查，并记录实际验收方式。
+- DuMate 等安全沙箱：沙箱若不允许运行 LibreOffice，可使用客户端提供的 DOCX 预览完成逐页检查，并记录实际验收方式。
 
 没有渲染器时可以运行 OOXML 结构校验，但不得声称已完成逐页视觉验收。
 
@@ -61,5 +60,4 @@ python <技能根目录>/scripts/check_environment.py
 - Agent Skills 开放规范：https://agentskills.io/specification
 - OpenAI Skills：https://openai.com/academy/skills/
 - Claude Code Skills：https://code.claude.com/docs/en/skills
-- WorkBuddy Skills：https://open.workbuddy.cn/en/docs/skill
 - DuMate 技能管理：https://cloud.baidu.com/doc/Dumate/s/5mmydgic3

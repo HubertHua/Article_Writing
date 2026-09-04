@@ -3,8 +3,18 @@ name: article-writing
 description: 研究并撰写政府文字材料格式的社情民意信息，涵盖选题、事实核验、问题—建议论证、来源清单及符合指定方正字体规则的 DOCX 生成与验收。用于政协、民主党派或行业一线视角的社情民意稿件；不用于通知、请示、报告或领导讲话。
 license: Apache-2.0; bundled fonts are third-party assets (see NOTICE)
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   runtime: "Python 3.10+；DOCX 生成需要 python-docx；视觉验收需要 DOCX/PDF 渲染器；事实核验需要网络访问"
+  dumate:
+    displayName: "社情民意信息写作"
+    summary: "从零研究并撰写可核验、可报送的社情民意信息 DOCX。"
+    publisher: "Article_Writing contributors"
+    version: "1.1.0"
+    level: L1
+    category: 内容创作
+    tags: ["社情民意", "政策建议", "政府文字材料"]
+    sensitive: false
+    allow_implicit_invocation: true
 ---
 
 # 社情民意信息写作
