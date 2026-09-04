@@ -11,6 +11,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
 
+from console_io import configure_standard_streams
+
+
+configure_standard_streams()
+
 DOCX_IMPORT_ERROR: ModuleNotFoundError | None = None
 try:
     from docx import Document

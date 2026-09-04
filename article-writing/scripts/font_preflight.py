@@ -12,6 +12,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from console_io import configure_standard_streams
+
+
+configure_standard_streams()
+
 
 EXPECTED = {
     "方正小标宋_GBK_0.TTF": {

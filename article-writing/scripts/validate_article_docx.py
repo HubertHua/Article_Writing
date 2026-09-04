@@ -10,6 +10,11 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from console_io import configure_standard_streams
+
+
+configure_standard_streams()
+
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"

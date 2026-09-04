@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -43,13 +44,16 @@ PAYLOAD = {
 }
 
 
-def run_script(name: str, *args: object, cwd: Path) -> subprocess.CompletedProcess[str]:
+def run_script(
+    name: str, *args: object, cwd: Path, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(SCRIPTS / name), *(str(arg) for arg in args)],
         cwd=cwd,
         capture_output=True,
         text=True,
         check=False,
+        env=env,
     )
 
 
@@ -128,6 +132,29 @@ class PortabilityTests(unittest.TestCase):
             validated = run_script("validate_article_docx.py", output, cwd=cwd)
             self.assertEqual(validated.returncode, 0, validated.stderr)
 
+    def test_cp1252_console_does_not_crash(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_value:
+            cwd = Path(temp_value)
+            env = os.environ.copy()
+            env["PYTHONIOENCODING"] = "cp1252"
+
+            environment = run_script("check_environment.py", "--json", cwd=cwd, env=env)
+            self.assertEqual(environment.returncode, 0, environment.stderr)
+            self.assertTrue(json.loads(environment.stdout)["core_ok"])
+
+            archive = cwd / "article-writing.zip"
+            packaged = run_script("package_skill.py", archive, cwd=cwd, env=env)
+            self.assertEqual(packaged.returncode, 0, packaged.stderr)
+            self.assertTrue(archive.is_file())
+
+            source = cwd / "article.json"
+            output = cwd / "article.docx"
+            source.write_text(json.dumps(PAYLOAD, ensure_ascii=False), encoding="utf-8")
+            built = run_script("build_article_docx.py", source, output, cwd=cwd, env=env)
+            self.assertEqual(built.returncode, 0, built.stderr)
+            validated = run_script("validate_article_docx.py", output, cwd=cwd, env=env)
+            self.assertEqual(validated.returncode, 0, validated.stderr)
+
     def test_missing_dependency_and_tool_diagnostics(self) -> None:
         with tempfile.TemporaryDirectory() as temp_value:
             cwd = Path(temp_value)
@@ -185,6 +212,7 @@ class PortabilityTests(unittest.TestCase):
                 "article-writing/NOTICE",
                 "article-writing/requirements.txt",
                 "article-writing/scripts/check_environment.py",
+                "article-writing/scripts/console_io.py",
                 "article-writing/scripts/build_article_docx.py",
                 "article-writing/scripts/validate_article_docx.py",
                 "article-writing/scripts/render_article_docx.py",

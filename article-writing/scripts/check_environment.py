@@ -11,6 +11,11 @@ import shutil
 import sys
 from pathlib import Path
 
+from console_io import configure_standard_streams
+
+
+configure_standard_streams()
+
 
 MIN_PYTHON = (3, 10)
 SKILL_ROOT = Path(__file__).resolve().parent.parent

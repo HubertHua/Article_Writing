@@ -10,6 +10,11 @@ import sys
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from console_io import configure_standard_streams
+
+
+configure_standard_streams()
+
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = SKILL_ROOT.parent

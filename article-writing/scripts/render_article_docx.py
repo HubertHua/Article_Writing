@@ -12,8 +12,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+from console_io import configure_standard_streams
 from font_preflight import write_fontconfig
 
+
+configure_standard_streams()
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_FONTS_DIR = SKILL_ROOT / "assets" / "fonts"
