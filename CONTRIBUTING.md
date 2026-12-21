@@ -24,4 +24,4 @@ python article-writing/scripts/check_environment.py
 - 不提交密钥、Token、个人数据或未经授权的第三方资产。
 - 涉及字体、模板或其他第三方资产时，在 `NOTICE` 中保留准确的权利边界。
 
-除非提交者另有明确书面声明，向本项目有意提交的贡献依照 Apache License 2.0 授权。
+除非提交者另有明确书面声明，向本项目有意提交的贡献依照 Apache 2.0-NC（LicenseRef-Apache-2.0-NC）授权。

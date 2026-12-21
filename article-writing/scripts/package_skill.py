@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build deterministic archives for Codex, Claude Code, and Baidu DuMate."""
+"""Build deterministic archives for Codex and Baidu DuMate."""
 
 from __future__ import annotations
 
@@ -45,17 +45,16 @@ def included_files(target: str) -> list[Path]:
             continue
         if path.name in EXCLUDED_NAMES or path.suffix.lower() in EXCLUDED_SUFFIXES:
             continue
-        if relative.as_posix() in {"LICENSE", "NOTICE"}:
+        if relative.as_posix() in {"LICENSE", "NOTICE", "CLAUDE.md"}:
             continue
-        if target in {"claude-code", "dumate"} and relative.parts[0] == "agents":
+        if target == "dumate" and relative.parts[0] == "agents":
             continue
         files.append(path)
     return sorted(files, key=lambda item: item.relative_to(SKILL_ROOT).as_posix())
 
 
 def archive_root(target: str) -> PurePosixPath:
-    if target == "claude-code":
-        return PurePosixPath(".claude/skills") / SKILL_ROOT.name
+    del target
     return PurePosixPath(SKILL_ROOT.name)
 
 
@@ -93,20 +92,21 @@ def package(output: Path, target: str, force: bool) -> int:
                 write_bytes(archive, source.read_bytes(), root / relative)
             write_bytes(archive, license_source("LICENSE").read_bytes(), root / "LICENSE")
             write_bytes(archive, license_source("NOTICE").read_bytes(), root / "NOTICE")
+            write_bytes(archive, license_source("CLAUDE.md").read_bytes(), root / "CLAUDE.md")
         temporary.replace(output)
     except Exception:
         if temporary.exists():
             temporary.unlink()
         raise
-    return len(files) + 2
+    return len(files) + 3
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="生成三端可安装的 Article_Writing ZIP。")
+    parser = argparse.ArgumentParser(description="生成 Codex 与百度 DuMate 可安装的 Article_Writing ZIP。")
     parser.add_argument("output", type=Path, help="输出 ZIP 路径。")
     parser.add_argument(
         "--target",
-        choices=("codex", "claude-code", "dumate"),
+        choices=("codex", "dumate"),
         required=True,
         help="目标客户端。",
     )

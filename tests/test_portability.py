@@ -197,12 +197,11 @@ class PortabilityTests(unittest.TestCase):
             self.assertIn("LibreOffice", missing_office.stderr)
             self.assertNotIn("Traceback", missing_office.stderr)
 
-    def test_three_client_archives_are_deterministic_and_consistent(self) -> None:
+    def test_client_archives_are_deterministic_and_consistent(self) -> None:
         with tempfile.TemporaryDirectory() as temp_value:
             cwd = Path(temp_value)
             expected = {
                 "codex": "article-writing/SKILL.md",
-                "claude-code": ".claude/skills/article-writing/SKILL.md",
                 "dumate": "article-writing/SKILL.md",
             }
             core_hashes = {}
@@ -219,6 +218,7 @@ class PortabilityTests(unittest.TestCase):
                     root = skill_member.rsplit("/", 1)[0]
                     self.assertIn(f"{root}/LICENSE", names)
                     self.assertIn(f"{root}/NOTICE", names)
+                    self.assertIn(f"{root}/CLAUDE.md", names)
                     self.assertIn(f"{root}/tests/cases.json", names)
                     self.assertIn(f"{root}/scripts/console_io.py", names)
                     self.assertFalse(

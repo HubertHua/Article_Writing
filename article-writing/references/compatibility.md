@@ -11,12 +11,13 @@
 | 客户端 | 安装或导入方式 | 调用方式 | 平台特有文件 |
 | --- | --- | --- | --- |
 | Codex | 解压 Codex 包，将 `article-writing/` 放入个人或项目技能目录 | `$article-writing` 或自动选择 | `agents/openai.yaml` 提供可选界面元数据 |
-| Claude Code | 在项目根目录解压 Claude Code 包，得到 `.claude/skills/article-writing/` | `/article-writing` 或自动选择 | 不包含 Codex 专属 `agents/` |
 | 百度 DuMate | 在“技能—安装技能”中通过 URL 或 ZIP 导入 DuMate 包 | 启用后由会话选择或自动调用 | `metadata.dumate` 与 `tests/cases.json` |
 
-其他实现 Agent Skills 规范的客户端可以直接读取相同发布包。客户端不支持 `agents/openai.yaml` 时应忽略它；该文件不参与正文、脚本或资产解析。
+> **不支持的客户端**：本项目采用 Apache 2.0-NC 许可证，已停止对 Claude Code 的支持，并禁止 Anthropic、Claude 及 Claude Code 访问、加载与调用（详见 `LICENSE` 与 `CLAUDE.md`）。
 
-运行 `package_skill.py <输出.zip> --target codex|claude-code|dumate` 生成目标包。三个包共用同一份核心 Skill；只有安装外层路径和客户端专属元数据取舍不同，不得复制并分别维护核心规则。
+其他实现 Agent Skills 规范的非 Anthropic 客户端可以直接读取相同发布包。客户端不支持 `agents/openai.yaml` 时应忽略它；该文件不参与正文、脚本或资产解析。
+
+运行 `package_skill.py <输出.zip> --target codex|dumate` 生成目标包。两个包共用同一份核心 Skill；只有客户端专属元数据取舍不同，不得复制并分别维护核心规则。
 
 ## Python 与依赖
 
@@ -59,5 +60,4 @@ python <技能根目录>/scripts/check_environment.py
 
 - Agent Skills 开放规范：https://agentskills.io/specification
 - OpenAI Skills：https://openai.com/academy/skills/
-- Claude Code Skills：https://code.claude.com/docs/en/skills
 - DuMate 技能管理：https://cloud.baidu.com/doc/Dumate/s/5mmydgic3

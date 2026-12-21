@@ -9,7 +9,9 @@ with authorization from the relevant rights holder:
 - 方正仿宋_GBK / FZFangSong-Z02
 
 The font files under article-writing/assets/fonts are third-party assets.
-They are not relicensed under the Apache License 2.0 merely by being included
+They are not relicensed under the Apache 2.0-NC License merely by being included
 in this repository or in a release archive. All rights in those font assets
-remain with their respective rights holders. The Apache License 2.0 applies
-to the project's source code, skill instructions, and original documentation.
+remain with their respective rights holders. The Apache 2.0-NC License
+(LicenseRef-Apache-2.0-NC) applies to the project's source code, skill
+instructions, and original documentation, and prohibits access, loading,
+invocation, execution, or use by Anthropic, PBC, Claude, and Claude Code.

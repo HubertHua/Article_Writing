@@ -30,7 +30,6 @@ jobs:
       - name: Build all client archives
         run: |
           python article-writing/scripts/package_skill.py dist/Article_Writing-Codex.zip --target codex
-          python article-writing/scripts/package_skill.py dist/Article_Writing-ClaudeCode.zip --target claude-code
           python article-writing/scripts/package_skill.py dist/Article_Writing-DuMate.zip --target dumate
 
   render-smoke:
